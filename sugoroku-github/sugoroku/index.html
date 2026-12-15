@@ -223,7 +223,7 @@ const NICE=['いいね！ステータス画面に書いておいたよ。','経�
 const JOBS=['締切ハンター','調整役の僧侶','寝落ち勇者','段取り魔法使い','気配り商人','三日坊主の剣士'];
 const SEC=[['skill','スキル'],['party','パーティ'],['treasure','宝物'],['boss','討伐記録'],['lv','成長の記録'],['inn','回復手段'],['gacha','ガチャの記録'],['goal','来年の目標']];
 const F={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const TOKEN='<svg class="tok" viewBox="0 0 40 40" aria-label="あなたのコマ"><path d="M5 3 17 15 7 23Z" fill="#f5c518" stroke="#2a1418" stroke-width="2" stroke-linejoin="round"/><path d="M35 3 23 15 33 23Z" fill="#f5c518" stroke="#2a1418" stroke-width="2" stroke-linejoin="round"/><ellipse cx="20" cy="25" rx="14" ry="12" fill="#f5c518" stroke="#2a1418" stroke-width="2"/><path d="M10 30q10 8 20 0" fill="#fbf3e0"/><circle cx="15" cy="23" r="2" fill="#2a1418"/><circle cx="25" cy="23" r="2" fill="#2a1418"/></svg>';
+const TOKEN='<svg class="tok" viewBox="0 0 40 40" aria-label="あなたのコマ"><path d="M5 2 17 15 7 23Z" fill="#d9a46a" stroke="#2a1418" stroke-width="2" stroke-linejoin="round"/><path d="M35 2 23 15 33 23Z" fill="#d9a46a" stroke="#2a1418" stroke-width="2" stroke-linejoin="round"/><path d="M5 2 9 7 6 9Z M35 2 31 7 34 9Z" fill="#8a5a3c"/><ellipse cx="20" cy="25" rx="14.5" ry="12" fill="#d9a46a" stroke="#2a1418" stroke-width="2"/><g stroke-linecap="round"><circle cx="13.5" cy="23" r="4.2" fill="#6e4636" stroke="#2a1418" stroke-width="1.2"/><circle cx="26.5" cy="23" r="4.2" fill="#6e4636" stroke="#2a1418" stroke-width="1.2"/><path d="M11.6 21.1l3.8 3.8M15.4 21.1l-3.8 3.8M24.6 21.1l3.8 3.8M28.4 21.1l-3.8 3.8" stroke="#f0d8b0" stroke-width="1.3"/></g><path d="M18 29.5h4l-2 2.3Z" fill="#6e4636" stroke="#2a1418" stroke-width="1" stroke-linejoin="round"/></svg>';
 
 const fresh=()=>({name:'',job:'',pos:0,rest:false,phase:'setup',cur:null,msg:null,note:'',n:0,bonus:0,used:{},log:{skill:[],party:[],treasure:[],boss:[],lv:[],inn:[],gacha:[],goal:[]}});
 const revive=v=>{const f=fresh();return Object.assign(f,v,{log:Object.assign(f.log,v.log)})};
@@ -344,7 +344,7 @@ async function makeShot(){
   if(kon){const h=280,w=h*kon.width/kon.height;x.drawImage(kon,24,H-h,w,h)}
   if(bu){const w=310,h=w*bu.height/bu.width;x.drawImage(bu,W-w,H-h,w,h)}
   x.textAlign='center';x.fillStyle='#fbf3e0';x.font=`32px ${MAR}`;x.fillText(`2026年、Lv${lv()}でクリア！`,W/2,1130);
-  x.fillStyle='#f5c518';x.font=`40px ${DOT}`;x.fillText('#'+TAG,W/2,1190);x.textAlign='left';
+  x.fillStyle='#f5c518';x.font=`40px ${DOT}`;x.fillText('#'+TAG,W/2,1190);x.fillStyle='#f3d9b8';x.font=`20px ${MAR}`;x.fillText('©あげこんCh.',W/2,1290);x.textAlign='left';
   return new Promise(ok=>cv.toBlob(ok,'image/png'));
 }
 async function paintShot(){
