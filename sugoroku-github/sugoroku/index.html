@@ -162,7 +162,7 @@ footer{padding-top:0;color:#f3d9b8;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{min-height:36px;padding:0 12px;font-size:14px;border-radius:99px}
 </style>
-<footer class="band"><div class="wrap">あげこんCh. 年末ふりかえり配信用・リスナーのひとり遊び用。</div></footer>
+<footer class="band"><div class="wrap">あげこんキャリア相談室 年末ふりかえり配信用・リスナーのひとり遊び用。</div></footer>
 
 <div class="modal" id="setup" hidden>
   <form class="win" id="setupform">
@@ -321,7 +321,7 @@ async function makeShot(){
   x.textBaseline='top';
   x.fillStyle='#7a1f35';x.fillRect(0,0,W,H);
   x.fillStyle='#fbf3e0';x.font=`64px ${DOT}`;x.fillText('2026 冒険の書',60,48);
-  x.fillStyle='#f3d9b8';x.font=`26px ${MAR}`;x.fillText('あげこんCh. 冒険の書すごろく',64,128);
+  x.fillStyle='#f3d9b8';x.font=`26px ${MAR}`;x.fillText('あげこんキャリア相談室 冒険の書すごろく',64,128);
   rr(x,48,180,W-96,900,24);x.fillStyle='#f5c518';x.fill();
   rr(x,58,190,W-116,880,18);x.fillStyle='#2a1418';x.fill();
   rr(x,64,196,W-128,868,14);x.fillStyle='#fbf3e0';x.fill();
@@ -344,7 +344,7 @@ async function makeShot(){
   if(kon){const h=280,w=h*kon.width/kon.height;x.drawImage(kon,24,H-h,w,h)}
   if(bu){const w=310,h=w*bu.height/bu.width;x.drawImage(bu,W-w,H-h,w,h)}
   x.textAlign='center';x.fillStyle='#fbf3e0';x.font=`32px ${MAR}`;x.fillText(`2026年、Lv${lv()}でクリア！`,W/2,1130);
-  x.fillStyle='#f5c518';x.font=`40px ${DOT}`;x.fillText('#'+TAG,W/2,1190);x.fillStyle='#f3d9b8';x.font=`20px ${MAR}`;x.fillText('©あげこんCh.',W/2,1290);x.textAlign='left';
+  x.fillStyle='#f5c518';x.font=`40px ${DOT}`;x.fillText('#'+TAG,W/2,1190);x.fillStyle='#f3d9b8';x.font=`20px ${MAR}`;x.fillText('©あげこんキャリア相談室',W/2,1290);x.textAlign='left';
   return new Promise(ok=>cv.toBlob(ok,'image/png'));
 }
 async function paintShot(){
