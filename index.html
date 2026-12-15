@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 冒険の書すごろく</title>
+<meta name="claude:search" content="1年をRPGの冒険にみたてて振り返る、ひとり用のすごろくゲーム。サイコロをふって60マスを進み、止まったマスの問いに答えるとステータス画面（スキル、仲間、宝物、討伐記録、回復手段など）が埋まっていく。追い風マスや落とし穴マス、問いのカードを引くガチャマスもある。キツネのキャラクターたちが吹き出しで案内し、ゴールすると冒険の書を画像にしてXに投稿できる。ワインレッドの盤面にクリーム色のウィンドウ、ドット文字のレトロRPG風。年末の振り返りワーク、自己分析、キャリアの棚卸しゲームとして遊べる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#7a1f35,#2a0a14);--paper:light-dark(#fbf3e0,#3a1823);--ink:light-dark(#2a1418,#fbf3e0);--gold:#f5c518;--soft:light-dark(#6b5a55,#d8c6b8);--field:light-dark(#fff,#2a1018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:#fbf3e0;font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"DotGothic16","Zen Maru Gothic",monospace;font-weight:400}
+.band{padding-block:clamp(16px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.win{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 0 0 4px var(--gold);padding:clamp(14px,2.4vw,22px)}
+button{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button.main{background:var(--gold);color:#2a1418;font-weight:700;border-color:#2a1418}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:0}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;color:#fbf3e0}
+header p{margin:6px 0 0;color:#f3d9b8}
+#reset{background:transparent;color:#fbf3e0;border-color:#fbf3e0}
+</style>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>2026 冒険の書すごろく</h1>
+      <p>サイコロで進んで、1年の冒険をステータス画面にまとめよう。</p>
+    </div>
+    <button id="reset" type="button">はじめから</button>
+  </div>
+</header>
+
+<style>
+.game{display:grid;gap:26px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+#board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cell{aspect-ratio:1;border:2px solid var(--ink);border-radius:9px;display:grid;place-items:center;position:relative;font-family:"DotGothic16",monospace;line-height:1.1;text-align:center;padding:0;white-space:nowrap;letter-spacing:-.04em}
+.cell .no{position:absolute;top:1px;left:4px;font-size:13px;opacity:.55}
+#board.tight .no{display:none}
+.t-start,.t-goal{background:#7a1f35;color:#fbf3e0}
+.t-skill{background:light-dark(#ffe79a,#5c4a0e)}
+.t-party{background:light-dark(#cfe0f5,#1f3656)}
+.t-boss{background:light-dark(#f2b8c2,#62182a)}
+.t-lv{background:light-dark(#ffd2a0,#5e3410)}
+.t-inn{background:light-dark(#e2d6f0,#3b2c55)}
+.t-gacha{background:linear-gradient(135deg,light-dark(#fff6cf,#4a3a12),light-dark(#ffd76a,#6a5212))}
+.t-bucho{background:light-dark(#e6d2b8,#4d3622)}
+.t-treasure{background:light-dark(#c6ebe7,#164845)}
+.t-fwd,.t-back{background:var(--paper);border-style:dashed}
+.cell.past{opacity:.62}
+.cell.here{opacity:1;box-shadow:0 0 0 3px var(--gold)}
+.tok{position:absolute;width:62%;top:-34%;right:-14%;animation:hop .35s ease-out;pointer-events:none}
+@keyframes hop{0%{transform:translateY(-8px)}100%{transform:none}}
+.dice{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+#die{width:68px;height:68px;background:#fbf3e0;border:3px solid #2a1418;border-radius:14px;display:grid;grid-template-columns:repeat(3,1fr);padding:9px;gap:3px;flex:none}
+#die i{border-radius:50%}#die i.on{background:#7a1f35}
+#roll{font-size:18px;min-height:56px;padding:0 26px}
+#prog{font-family:"DotGothic16",monospace;font-size:18px;margin-left:auto}
+.boardnote{margin:12px 0 0;font-size:14px;color:var(--soft)}
+</style>
+<main class="band">
+<div class="wrap game">
+  <section class="win" aria-label="すごろく盤">
+    <div id="board"></div>
+    <div class="dice">
+      <div id="die" role="img" aria-label="サイコロ"></div>
+      <button id="roll" class="main" type="button">サイコロをふる</button>
+      <span id="prog">0 / 60</span>
+    </div>
+    <p class="boardnote">答えたくない問いは「パス」でOK。入力した内容は、この端末のブラウザの中にだけ保存されます。</p>
+  </section>
+
+<style>
+.side{display:grid;gap:26px}
+#event h2{font-size:24px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.say{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
+.say>img{width:56px;height:56px;border-radius:50%;border:2px solid var(--ink);background:#fbf3e0;flex:none;object-fit:cover}
+.say>div{flex:1}
+.who{display:inline-block;font-family:"DotGothic16",monospace;font-size:13px;padding:2px 10px;border-radius:999px;color:#fbf3e0;background:#7a1f35;margin-bottom:4px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid #2a1418;border-radius:10px;text-decoration:none;font-weight:700;background:#14171a;color:#fff}
+a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.shot{margin:12px 0 0}
+.shot img{display:block;width:100%;max-width:400px;aspect-ratio:4/5;margin-inline:auto;border-radius:10px;border:2px solid var(--ink);background:#7a1f35}
+.shot figcaption{text-align:center;font-size:14px;color:var(--soft);margin-top:6px}
+.say.bu .who{background:#8a5a2b}
+.say p{margin:0;background:var(--field);border:2px solid var(--ink);border-radius:4px 14px 14px 14px;padding:8px 12px}
+.q{font-size:19px;font-weight:700;margin:14px 0 10px;line-height:1.45}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--ink);border-radius:10px;padding:10px 12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{font-size:14px;color:var(--soft);margin:10px 0 0}
+.rar{display:inline-block;font-family:"DotGothic16",monospace;font-size:13px;line-height:1;padding:4px 7px;border-radius:6px;color:#fff;margin-right:6px;vertical-align:2px}
+.r-N{background:#857c78}.r-R{background:#2f6fc4}.r-SR{background:#b5407f}.r-SSR{background:linear-gradient(90deg,#e0a400,#ff7a3c);color:#2a1418}
+.card{width:120px;height:160px;margin:6px auto 4px;border:3px solid var(--ink);border-radius:14px;display:grid;place-items:center;align-content:center;gap:4px;font-family:"DotGothic16",monospace;background:#7a1f35;color:#fbf3e0;font-size:40px}
+.card span{font-size:13px}
+.card.r-SSR,.card.r-SR,.card.r-R,.card.r-N{color:#fff}
+.card.r-SSR{color:#2a1418}
+.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.4) rotate(-8deg)}70%{transform:scale(1.08)}100%{transform:none}}
+.shake{animation:shake .5s linear infinite}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#copybox{margin-top:10px;font-size:14px}
+</style>
+  <div class="side">
+    <section class="win" id="event" aria-live="polite"></section>
+
+<style>
+#status .top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px double var(--ink);padding-bottom:10px}
+#sname{font-family:"DotGothic16",monospace;font-size:28px;line-height:1.1}
+#sjob{color:var(--soft)}
+.lv{margin-left:auto;font-family:"DotGothic16",monospace;font-size:16px;text-align:right}
+.lv b{font-size:36px;font-weight:400;line-height:1}
+.exp{height:10px;border:2px solid var(--ink);border-radius:99px;margin-top:10px;overflow:hidden}
+#sexp{height:100%;background:var(--gold);transition:width .4s}
+.explabel{font-size:13px;color:var(--soft);margin-top:4px}
+#slists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 20px;margin-top:10px}
+.sec h3{font-size:16px;margin:10px 0 4px;border-bottom:2px dashed var(--soft);padding-bottom:2px}
+.sec ul{margin:0;padding-left:1.2em}
+.sec li{margin:3px 0;overflow-wrap:anywhere}
+.empty{margin:0;color:var(--soft);font-size:14px}
+.stamp{display:none;font-family:"DotGothic16",monospace;font-size:14px;background:#7a1f35;color:#fbf3e0;padding:4px 10px;border-radius:6px}
+#status.done .stamp{display:inline-block}
+</style>
+    <section class="win" id="status" aria-label="ステータス画面">
+      <div class="top">
+        <div>
+          <span class="stamp">SAVED 2026</span>
+          <div id="sname">ななしの冒険者</div>
+          <div id="sjob">職業未設定</div>
+        </div>
+        <div class="lv">Lv <b id="slv">1</b></div>
+      </div>
+      <div class="exp"><div id="sexp" style="width:0"></div></div>
+      <div class="explabel">問いに3つ答えるごとにレベルアップ</div>
+      <div id="slists"></div>
+    </section>
+  </div>
+</div>
+</main>
+
+<style>
+footer{padding-top:0;color:#f3d9b8;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(30,6,14,.72);display:grid;place-items:center;padding:16px;z-index:5;overflow-y:auto}
+.modal[hidden]{display:none}
+.modal .win{max-width:480px;width:100%}
+.modal h2{font-size:26px;margin:0 0 6px}
+.modal .kon{float:right;height:130px;width:auto;margin:-8px -6px 0 8px}
+.modal label{display:block;font-weight:700;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;border-radius:99px}
+</style>
+<footer class="band"><div class="wrap">あげこんキャリア相談室 年末ふりかえり配信用・リスナーのひとり遊び用。</div></footer>
+
+<div class="modal" id="setup" hidden>
+  <form class="win" id="setupform">
+    <img class="kon" src="img/kon.webp" alt="こん" width="96" height="130">
+    <h2>キャラクター作成</h2>
+    <p style="margin:0">2026年のあなたを、RPGのキャラクターにしよう。</p>
+    <label for="iname">なまえ</label>
+    <input type="text" id="iname" maxlength="20" placeholder="例：こん" autocomplete="off">
+    <label for="ijob">職業（今年のあなたを一言で）</label>
+    <input type="text" id="ijob" maxlength="20" placeholder="例：締切ハンター" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="btns"><button class="main" type="submit">冒険をはじめる</button></div>
+    <p class="hint">答えたくない問いは「パス」でOK。入力内容はこの端末のブラウザにだけ保存されます。</p>
+  </form>
+</div>
+
+<script>
+{
+const KEY='agekon-sugoroku-2026';
+const T={
+  start:{l:'出発'},
+  skill:{l:'スキル',n:'スキル獲得マス',sp:'こん',line:'スキル獲得マス！今年おぼえた技を教えて。'},
+  party:{l:'仲間',n:'仲間加入マス',sp:'こん',line:'仲間加入マス！今年のパーティメンバーを紹介してね。'},
+  boss:{l:'ボス',n:'ボスマス',sp:'部長',line:'ボスマスです。手ごわい相手でしたね。'},
+  lv:{l:'Lv UP',n:'レベルアップマス',sp:'こん',line:'レベルアップマス！ぴろりん♪ ボーナスでレベルがもう1つ上がるよ。'},
+  inn:{l:'宿屋',n:'宿屋マス',sp:'こん',line:'宿屋マス。ちょっとひと休みしていってね。'},
+  gacha:{l:'ガチャ',n:'ガチャマス',sp:'こん',line:'カードが出たよ！'},
+  bucho:{l:'部長',n:'部長マス',sp:'部長'},
+  goal:{l:'ゴール',n:'ゴール',sp:'こん',line:'ゴール！最後の問いだよ。'},
+  treasure:{l:'宝箱',n:'宝箱マス',sp:'こん',line:'宝箱マス！今年見つけた宝物を教えて。'},
+  fwd:{l:'すすむ',sp:'こん',h:'追い風マス',line:'追い風マス！3マスすすむよ。',note:'追い風で3マスすすんだ！'},
+  back:{l:'もどる',sp:'部長',h:'落とし穴マス',line:'落とし穴マスです。2マス戻ってください。…人生、そういう日もあります。',note:'落とし穴で2マス戻った…'}
+};
+const BOARD=['start','skill','inn','party','gacha','treasure','boss','skill','fwd','party','lv',
+  'gacha','bucho','inn','skill','treasure','back','party','boss','gacha','skill',
+  'inn','treasure','lv','fwd','party','gacha','boss','bucho','skill','inn',
+  'treasure','party','back','gacha','skill','lv','boss','inn','party','fwd',
+  'treasure','gacha','skill','bucho','inn','party','boss','back','gacha','treasure',
+  'skill','lv','inn','party','gacha','bucho','skill','boss','treasure','goal'];
+const Q={
+  skill:['今年できるようになったことは？','前より上手になったことは？ 小さなことでもOK','今年はじめてやってみたことは？','人に頼られた・ほめられたことは？','今年いちばん使った得意技は？','今年覚えた、便利な小ワザ・知識は？','仕事や家事で、前より早くできるようになったことは？','今年続けられた習慣は？','人に教えてあげられるようになったことは？'],
+  party:['今年、支えてくれた人は？','今年ハマった推し・作品・趣味は？','今年手に入れて、よかったアイテム（モノ）は？','「ありがとう」を伝えたい相手は？','今年あたらしく出会った人・コミュニティは？','今年いちばん一緒にいた人・モノは？','相談に乗ってくれた人は？','今年いちばん使った道具・アプリは？'],
+  boss:['今年いちばん手ごわかったボスは？ 名前をつけて、倒し方も教えて','何度も出てきた、地味にしんどい雑魚敵は？','まだ倒しきれていないボスは？ いまの残りHPは何割くらい？','ボス戦で使った作戦・アイテム・助っ人は？','逃げてよかったボス（無理に戦わなかったこと）は？','今年いちばん緊張した場面は？ どう乗り切った？','負けたけど学びがあった戦いは？'],
+  lv:['成長したなと感じた瞬間は？','去年の自分なら避けていたのに、今年は向き合えたことは？','考え方が変わったできごとは？','去年の自分と比べて、どこがレベルアップした？','今年「自分、けっこうやるじゃん」と思えたことは？'],
+  inn:['今年いちばん回復できた時間は？','疲れた時の、あなたの回復アイテムは？','今年やめてよかったこと・手放したことは？','休んでよかった！と思えた日は？','今年のお気に入りの場所は？','ひとりでほっとできる時間は、どんな時？','今年いちばんぐっすり眠れた日は、何があった日？','回復のために、来年も続けたいことは？'],
+  treasure:['今年うれしかったことは？','今年もらった、うれしい言葉は？','今年ラッキーだったことは？','今年いちばんの思い出は？','今年、自分をほめたい瞬間は？','今年いちばんワクワクしたことは？','今年、心に残った景色は？','誰かを喜ばせられたことは？'],
+  goal:['来年は何レベルをめざす？ そのために最初に覚えたいスキルは？','来年の冒険で、いちばんやってみたいことは？']
+};
+const G={
+  N:['今年いちばんおいしかったものは？','今年いちばん笑ったことは？','今年よく聴いた曲・よく見たものは？','今年買ってよかったものは？','今年行ってよかった場所は？','今年よく言っていた口ぐせは？'],
+  R:['今年の自分に点数をつけるなら何点？ その理由は？','今年の自分を漢字1文字で表すと？','今年いちばん時間を使ったことは？','今年の自分に称号をつけるなら？','今年の自分を天気で表すと？','今年の流行語大賞（自分の中の）は？'],
+  SR:['今年の自分に、ひとことかけるとしたら？','今年、意外な自分を発見したことは？','今年いちばん勇気を出した場面は？','今年、人の見方が変わった出来事は？','今年「やってよかった」と思う決断は？'],
+  SSR:['1年後の自分から、今の自分へのメッセージは？','来年の自分がいちばん大事にしたいことは？','もし来年が新しいゲームなら、どんなタイトルをつける？','5年後の自分は、どんなパーティで冒険していたい？']
+};
+const RATE=[['SSR',.1],['SR',.2],['R',.3],['N',.4]];
+const BUCHO=['その質問は、コンプライアンスに抵触するためお答えできません。','本件は持ち帰って検討します。','まずはアジェンダをいただけますか。','その件は、来期の課題とさせてください。','…会社の犬？ いえ、なんでもありません。'];
+const NICE=['いいね！ステータス画面に書いておいたよ。','経験値ゲット！その調子！','それ、ちゃんと冒険してるね。','記録したよ。…部長もうなずいてる。'];
+const JOBS=['締切ハンター','調整役の僧侶','寝落ち勇者','段取り魔法使い','気配り商人','三日坊主の剣士'];
+const SEC=[['skill','スキル'],['party','パーティ'],['treasure','宝物'],['boss','討伐記録'],['lv','成長の記録'],['inn','回復手段'],['gacha','ガチャの記録'],['goal','来年の目標']];
+const F={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const TOKEN='<svg class="tok" viewBox="0 0 40 40" aria-label="あなたのコマ"><path d="M5 2 17 15 7 23Z" fill="#d9a46a" stroke="#2a1418" stroke-width="2" stroke-linejoin="round"/><path d="M35 2 23 15 33 23Z" fill="#d9a46a" stroke="#2a1418" stroke-width="2" stroke-linejoin="round"/><path d="M5 2 9 7 6 9Z M35 2 31 7 34 9Z" fill="#8a5a3c"/><ellipse cx="20" cy="25" rx="14.5" ry="12" fill="#d9a46a" stroke="#2a1418" stroke-width="2"/><g stroke-linecap="round"><circle cx="13.5" cy="23" r="4.2" fill="#6e4636" stroke="#2a1418" stroke-width="1.2"/><circle cx="26.5" cy="23" r="4.2" fill="#6e4636" stroke="#2a1418" stroke-width="1.2"/><path d="M11.6 21.1l3.8 3.8M15.4 21.1l-3.8 3.8M24.6 21.1l3.8 3.8M28.4 21.1l-3.8 3.8" stroke="#f0d8b0" stroke-width="1.3"/></g><path d="M18 29.5h4l-2 2.3Z" fill="#6e4636" stroke="#2a1418" stroke-width="1" stroke-linejoin="round"/></svg>';
+
+const fresh=()=>({name:'',job:'',pos:0,rest:false,phase:'setup',cur:null,msg:null,note:'',n:0,bonus:0,used:{},log:{skill:[],party:[],treasure:[],boss:[],lv:[],inn:[],gacha:[],goal:[]}});
+const revive=v=>{const f=fresh();return Object.assign(f,v,{log:Object.assign(f.log,v.log)})};
+let S=fresh();
+let cols=7;
+let busy=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const lv=()=>1+Math.floor(S.n/3)+S.bonus;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.log)return revive(v)}catch(e){}return null}
+function pick(key,arr){
+  let u=S.used[key]||[];
+  let pool=arr.map((_,i)=>i).filter(i=>!u.includes(i));
+  if(!pool.length){u=[];pool=arr.map((_,i)=>i)}
+  const i=rnd(pool);u.push(i);S.used[key]=u;return arr[i];
+}
+function face(n){$('die').innerHTML=Array.from({length:9},(_,i)=>`<i class="${F[n].includes(i)?'on':''}"></i>`).join('');$('die').setAttribute('aria-label','サイコロの目 '+n)}
+
+function drawBoard(){
+  const bd=$('board'),cw=(bd.clientWidth||320)/cols;
+  bd.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  bd.style.fontSize=Math.max(13,Math.min(17,Math.floor(cw*.27)))+'px';
+  bd.classList.toggle('tight',cw<66);
+  $('board').innerHTML=BOARD.map((t,i)=>{
+    const r=Math.floor(i/cols),c=r%2?cols-1-i%cols:i%cols;
+    const cls=i===S.pos?' here':(i&&i<S.pos?' past':'');
+    return `<div class="cell t-${t}${cls}" style="grid-row:${r+1};grid-column:${c+1}"><span class="no">${i||''}</span>${T[t].l}${i===S.pos?TOKEN:''}</div>`;
+  }).join('');
+  $('prog').textContent=S.pos+' / 60';
+}
+
+function drawStatus(){
+  $('sname').textContent=S.name||'ななしの冒険者';
+  $('sjob').textContent=S.job||'職業未設定';
+  $('slv').textContent=lv();
+  $('sexp').style.width=(S.n%3)/3*100+'%';
+  $('slists').innerHTML=SEC.map(([k,l])=>`<div class="sec"><h3>${l}</h3>${S.log[k].length?'<ul>'+S.log[k].map(x=>`<li>${x.rar?`<span class="rar r-${x.rar}">${x.rar}</span>`:''}${esc(x.a)}</li>`).join('')+'</ul>':'<p class="empty">まだ空っぽ</p>'}</div>`).join('');
+  $('status').classList.toggle('done',S.phase==='end');
+}
+
+const bubble=(sp,t)=>{const k=sp==='部長'?'bucho':'kon';return `<div class="say ${sp==='部長'?'bu':'kon'}"><img src="img/${k}-face.webp" alt="" width="56" height="56"><div><span class="who">${sp}</span><p>${esc(t)}</p></div></div>`};
+
+function drawEvent(){
+  const c=S.cur;let h='';
+  if(S.phase==='roll'||S.phase==='setup'){
+    if(S.rest)h='<h2>1回休み</h2>'+bubble('部長','部長マスの効果で1回休みです。「休む」を押すと、次の番から進めます。');
+    else if(S.msg)h=`<h2>${S.msg.h||'次の番'}</h2>`+bubble(S.msg.sp,S.msg.t)+(busy?'':'<p class="hint">サイコロをふって次のマスへ。</p>');
+    else h='<h2>冒険のはじまり</h2>'+bubble('こん','サイコロをふって進もう！止まったマスの問いに答えると、ステータス画面が埋まっていくよ。')+bubble('部長','答えにくい問いはパスで構いません。');
+  }else if(S.phase==='gacha'){
+    h='<h2>ガチャマス</h2>'+bubble('こん','問いのカードを1枚引いてね。たまにSSRが出るよ。')+'<div class="card" id="card">?</div><div class="btns"><button class="main" data-act="gacha" type="button">カードを引く</button></div>';
+  }else if(S.phase==='bucho'){
+    h='<h2>部長マス</h2>'+bubble('部長',c.line)+'<p class="q">というわけで、1回休みです。</p><div class="btns"><button class="main" data-act="bucho" type="button">…承知しました</button></div>';
+  }else if(S.phase==='event'){
+    const m=T[c.type];
+    h=`<h2>${c.rar?`<span class="rar r-${c.rar}">${c.rar}</span>`:''}${m.n}</h2>`+bubble(m.sp,m.line)
+      +(c.rar?`<div class="card r-${c.rar}${c.fresh?' pop':''}">${c.rar}<span>問いのカード</span></div>`:'')
+      +`<p class="q">${esc(c.q)}</p><label for="ans" class="sr">こたえ</label><textarea id="ans" rows="3" placeholder="ここに書いてね（配信ではコメントで）">${esc(c.draft||'')}</textarea>`
+      +`<div class="btns"><button class="main" data-act="rec" type="button">ステータスに記録</button><button data-act="other" type="button">別の問いにする</button><button data-act="pass" type="button">パス（言わなくてOK）</button></div><p class="hint" id="warn"></p>`;
+    c.fresh=false;
+  }else if(S.phase==='save'){
+    h='<h2>ゴール</h2>'+bubble('こん','おつかれさま！1年の冒険、ここまで来たね。')+(S.msg?bubble(S.msg.sp,S.msg.t):'')+'<p class="q">冒険の書にセーブしますか？</p><div class="btns"><button class="main" data-act="yes" type="button">はい</button><button data-act="no" type="button">いいえ</button></div>';
+  }else if(S.phase==='end'){
+    h='<h2>セーブしました</h2>'+bubble('こん',`${S.name||'あなた'}の2026年、Lv${lv()}でクリア！来年もいっしょに冒険しよう。`)+bubble('部長','よい1年でした。…今の発言は、コンプライアンス上も問題ありません。')
+      +`<figure class="shot"><img id="shot" alt="完成した冒険の書の画像"><figcaption id="shotcap">画像を作っています…</figcaption></figure>`
+      +`<div class="btns"><button class="main" data-act="share" id="sharebtn" type="button"${canShare?'':' hidden'}>画像つきでシェア</button><button class="main" data-act="dl" id="dlbtn" type="button"${canSave()?'':' hidden'}>画像を保存</button><a class="btn" id="xpost" href="${esc(xurl())}" target="_blank" rel="noopener">Xに投稿する</a><button data-act="copy" type="button">テキストをコピー</button><button data-act="again" type="button">もう一度あそぶ</button></div>`
+      +'<p class="hint" id="copied"></p><p class="hint">'+(canShare?'「画像つきでシェア」からXを選ぶと、画像も一緒に投稿できます。':'Xの投稿画面には画像を自動で添付できないので、保存した画像を添付してね（パソコンなら、投稿画面で貼りつけると添付できます）。')+'</p><div id="copybox"></div>';
+  }
+  if(S.note&&/^(event|gacha|bucho)$/.test(S.phase))h=h.replace('</h2>',`</h2><p class="hint" style="margin:-6px 0 10px">${S.note}</p>`);
+  $('event').innerHTML=h;
+  if(S.phase==='end')paintShot();
+}
+
+const TAG='あげこん冒険の書';
+let DL=null,shotBlob=null,shotURL='';
+const inClaude=!!(window.claude&&window.claude.use);
+const canSave=()=>!!DL||!inClaude;
+let canShare=false;
+try{canShare=!inClaude&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]})}catch(e){}
+const shareText=()=>`2026年の冒険の書ができた！\n${S.name||'ななしの冒険者'}（${S.job||'職業未設定'}）Lv${lv()}でクリア\n#${TAG}`;
+const xurl=()=>'https://twitter.com/intent/tweet?text='+encodeURIComponent(`2026年の冒険の書ができた！\n${S.name||'ななしの冒険者'}（${S.job||'職業未設定'}）Lv${lv()}でクリア`)+'&hashtags='+encodeURIComponent(TAG);
+const imgs={};
+const loadImg=src=>imgs[src]||(imgs[src]=new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=src}));
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function fit(x,t,X,Y,w){t=String(t);if(x.measureText(t).width>w){while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);t+='…'}x.fillText(t,X,Y)}
+async function makeShot(){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const DOT='"DotGothic16",monospace',MAR='"Zen Maru Gothic",sans-serif';
+  try{await Promise.all([document.fonts.load('40px "DotGothic16"'),document.fonts.load('500 24px "Zen Maru Gothic"')])}catch(e){}
+  let kon=null,bu=null;try{[kon,bu]=await Promise.all([loadImg('img/kon.webp'),loadImg('img/bucho.webp')])}catch(e){}
+  x.textBaseline='top';
+  x.fillStyle='#7a1f35';x.fillRect(0,0,W,H);
+  x.fillStyle='#fbf3e0';x.font=`64px ${DOT}`;x.fillText('2026 冒険の書',60,48);
+  x.fillStyle='#f3d9b8';x.font=`26px ${MAR}`;x.fillText('あげこんキャリア相談室 冒険の書すごろく',64,128);
+  rr(x,48,180,W-96,900,24);x.fillStyle='#f5c518';x.fill();
+  rr(x,58,190,W-116,880,18);x.fillStyle='#2a1418';x.fill();
+  rr(x,64,196,W-128,868,14);x.fillStyle='#fbf3e0';x.fill();
+  x.fillStyle='#2a1418';x.font=`48px ${DOT}`;fit(x,S.name||'ななしの冒険者',96,222,640);
+  x.fillStyle='#6b5a55';x.font=`26px ${MAR}`;fit(x,S.job||'職業未設定',98,282,640);
+  x.textAlign='right';x.fillStyle='#2a1418';x.font=`30px ${DOT}`;x.fillText('Lv',W-196,250);x.font=`76px ${DOT}`;x.fillText(String(lv()),W-96,212);x.textAlign='left';
+  x.fillRect(96,330,W-192,3);x.fillRect(96,337,W-192,3);
+  const cw=(W-192-40)/2;
+  SEC.forEach(([k,l],i)=>{
+    const cx=96+(i%2)*(cw+40),cy=362+Math.floor(i/2)*176,it=S.log[k];
+    x.fillStyle='#7a1f35';x.font=`28px ${DOT}`;x.fillText(l,cx,cy);
+    x.fillStyle='#d6c4b2';x.fillRect(cx,cy+38,cw,2);
+    x.font=`24px ${MAR}`;
+    if(!it.length){x.fillStyle='#9a8a85';x.fillText('—',cx,cy+52);return}
+    x.fillStyle='#2a1418';
+    const show=it.length>3?it.slice(0,2):it;
+    show.forEach((v,j)=>fit(x,'・'+v.a,cx,cy+52+j*36,cw));
+    if(it.length>3){x.fillStyle='#6b5a55';x.fillText(`ほか${it.length-2}件`,cx,cy+52+72)}
+  });
+  if(kon){const h=280,w=h*kon.width/kon.height;x.drawImage(kon,24,H-h,w,h)}
+  if(bu){const w=310,h=w*bu.height/bu.width;x.drawImage(bu,W-w,H-h,w,h)}
+  x.textAlign='center';x.fillStyle='#fbf3e0';x.font=`32px ${MAR}`;x.fillText(`2026年、Lv${lv()}でクリア！`,W/2,1130);
+  x.fillStyle='#f5c518';x.font=`40px ${DOT}`;x.fillText('#'+TAG,W/2,1190);x.fillStyle='#f3d9b8';x.font=`20px ${MAR}`;x.fillText('©あげこんキャリア相談室',W/2,1290);x.textAlign='left';
+  return new Promise(ok=>cv.toBlob(ok,'image/png'));
+}
+async function paintShot(){
+  const b=await makeShot();if(!b||S.phase!=='end'||!$('shot'))return;
+  shotBlob=b;if(shotURL)URL.revokeObjectURL(shotURL);shotURL=URL.createObjectURL(b);
+  $('shot').src=shotURL;
+  $('shotcap').textContent=canSave()?'「画像を保存」か、画像を長押し（パソコンは右クリック）で保存できます。':'画像を長押し（パソコンは右クリック）で保存できます。';
+}
+const note=t=>{const c=$('copied');if(c)c.textContent=t};
+
+function render(){
+  drawBoard();drawStatus();drawEvent();
+  $('roll').disabled=busy||S.phase!=='roll';
+  $('roll').textContent=S.rest?'休む':'サイコロをふる';
+  $('setup').hidden=S.phase!=='setup';
+  save();
+}
+
+function land(){
+  const t=BOARD[S.pos];S.msg=null;
+  if(t==='gacha'){S.phase='gacha';S.cur={type:t}}
+  else if(t==='bucho'){S.phase='bucho';S.cur={type:t,line:rnd(BUCHO)}}
+  else{S.phase='event';S.cur={type:t,q:pick(t,Q[t])}}
+}
+
+function next(msg){
+  S.msg=msg;
+  S.phase=S.cur&&S.cur.type==='goal'?'save':'roll';
+  if(S.phase==='save')S.msg=null;
+  S.cur=null;render();
+}
+
+$('roll').addEventListener('click',async()=>{
+  if(busy||S.phase!=='roll')return;
+  if(S.rest){S.rest=false;S.msg={sp:'部長',t:'しっかり休めましたね。では、次からどうぞ。'};render();return}
+  busy=true;S.msg=null;S.note='';render();
+  let n=1;
+  for(let k=0;k<9;k++){n=1+Math.floor(Math.random()*6);face(n);await sleep(65)}
+  for(let k=0;k<n&&S.pos<60;k++){S.pos++;drawBoard();await sleep(230)}
+  const t=BOARD[S.pos];
+  if(t==='fwd'||t==='back'){
+    const d=t==='fwd'?3:-2;
+    S.msg={sp:T[t].sp,t:T[t].line,h:T[t].h};drawEvent();await sleep(1300);
+    for(let k=0;k<Math.abs(d);k++){S.pos+=Math.sign(d);drawBoard();await sleep(230)}
+    S.note=T[t].note;
+  }
+  land();busy=false;render();
+});
+
+$('event').addEventListener('input',e=>{if(e.target.id==='ans'&&S.cur){S.cur.draft=e.target.value;save()}});
+
+$('event').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b||busy)return;
+  const act=b.dataset.act,c=S.cur;
+  if(act==='gacha'){
+    busy=true;const card=$('card');card.classList.add('shake');b.disabled=true;await sleep(900);
+    let r=Math.random(),rar='N';for(const [k,p] of RATE){if(r<p){rar=k;break}r-=p}
+    S.cur={type:'gacha',rar,q:pick('g'+rar,G[rar]),fresh:true};S.phase='event';busy=false;render();
+  }else if(act==='bucho'){S.rest=true;next(null)}
+  else if(act==='rec'){
+    const v=$('ans').value.trim();
+    if(!v){$('warn').textContent='ひとことでも書いたら記録できるよ。書きたくなければパスでOK。';$('ans').focus();return}
+    const before=lv();
+    S.log[c.type].push({a:v,q:c.q,rar:c.rar||''});S.n++;if(c.type==='lv')S.bonus++;
+    const up=lv()>before;
+    next({sp:'こん',t:up?`レベルが上がった！ いまLv${lv()}だよ。`:rnd(NICE)});
+  }else if(act==='pass'){next({sp:'部長',t:'言わないのも、立派な選択です。'})}
+  else if(act==='other'){c.q=c.rar?pick('g'+c.rar,G[c.rar]):pick(c.type,Q[c.type]);render()}
+  else if(act==='yes'){S.phase='end';S.msg=null;render()}
+  else if(act==='no'){S.msg={sp:'部長',t:'セーブしないのも自由です。…ですが、もったいないと思いますよ。'};render()}
+  else if(act==='again'){S=fresh();face(1);render()}
+  else if(act==='share'){
+    if(!shotBlob)return;
+    navigator.share({files:[new File([shotBlob],'2026冒険の書.png',{type:'image/png'})],text:shareText()}).catch(err=>{if(!err||err.name!=='AbortError')note('シェアできませんでした。画像を保存してから投稿してね。')});
+  }
+  else if(act==='dl'&&!DL&&!inClaude&&shotBlob){
+    const a=document.createElement('a');a.href=shotURL;a.download='2026冒険の書.png';document.body.appendChild(a);a.click();a.remove();note('画像を保存しました。');
+  }
+  else if(act==='dl'){
+    if(!DL||!shotBlob){note('画像を長押し（パソコンは右クリック）で保存してね。');return}
+    DL.save({filename:'2026冒険の書.png',data:shotBlob}).then(()=>note('画像を保存しました。'),err=>note(err&&err.code==='declined'?'保存をキャンセルしました。':'ここでは保存できませんでした。画像を長押し（右クリック）で保存してね。'));
+  }
+  else if(act==='copy'){
+    const txt=`【2026 冒険の書】\n${S.name||'ななしの冒険者'}（${S.job||'職業未設定'}）Lv${lv()}\n`+SEC.filter(([k])=>S.log[k].length).map(([k,l])=>`■${l}\n`+S.log[k].map(x=>'・'+x.a).join('\n')).join('\n')+'\n#'+TAG;
+    const show=()=>{$('copied').textContent='コピーできなかったので、下の文を選んでコピーしてね。';const t=document.createElement('textarea');t.rows=8;t.readOnly=true;t.value=txt;$('copybox').replaceChildren(t)};
+    try{navigator.clipboard.writeText(txt).then(()=>{$('copied').textContent='コピーしました。メモやSNSに貼りつけてね。'},show)}catch(err){show()}
+  }
+});
+
+$('event').addEventListener('click',e=>{
+  if(!e.target.closest('#xpost')||!shotBlob)return;
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)navigator.clipboard.write([new ClipboardItem({'image/png':shotBlob})]).then(()=>note('画像をコピーしました。パソコンなら投稿画面で貼りつけ（Ctrl+V / ⌘V）すると添付できます。'),()=>{})}catch(err){}
+});
+try{window.claude?.use?.('downloads')?.then(d=>{DL=d||null;const b=$('dlbtn');if(b)b.hidden=!canSave();const c=$('shotcap');if(c&&DL&&shotBlob)c.textContent='「画像を保存」か、画像を長押し（パソコンは右クリック）で保存できます。'},()=>{})}catch(e){}
+$('chips').innerHTML=JOBS.map(j=>`<button type="button" data-job="${j}">${j}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-job]');if(b)$('ijob').value=b.dataset.job});
+$('setupform').addEventListener('submit',e=>{
+  e.preventDefault();
+  S.name=$('iname').value.trim();S.job=$('ijob').value.trim();S.phase='roll';render();
+});
+
+let armed=0;
+$('reset').addEventListener('click',()=>{
+  if(Date.now()-armed<4000){S=fresh();busy=false;face(1);render();$('reset').textContent='はじめから';armed=0;return}
+  armed=Date.now();$('reset').textContent='もう一度押すとリセット';
+  setTimeout(()=>{if(armed&&Date.now()-armed>=3900){$('reset').textContent='はじめから';armed=0}},4000);
+});
+
+let lastW=0;
+const ro=new ResizeObserver(()=>{const w=$('board').clientWidth;if(Math.abs(w-lastW)<2)return;lastW=w;cols=w>=640?10:7;drawBoard()});
+ro.observe($('board'));
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{S=(d&&d.log)?revive(d):(load()||fresh());if(S.phase==='gacha'&&!S.cur)S.cur={type:'gacha'};face(1);render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
