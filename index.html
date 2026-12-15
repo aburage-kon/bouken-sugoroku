@@ -118,6 +118,8 @@ header p{margin:6px 0 0;color:#f3d9b8}
 textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--ink);border-radius:10px;padding:10px 12px}
 textarea{resize:none}
 .count{text-align:right;font-size:13px;color:var(--soft);margin-top:2px}
+.count.bad{color:light-dark(#c1121f,#ff8a95);font-weight:700}
+.over{margin:4px 0 0;padding:6px 10px;border-radius:8px;background:light-dark(#fde2e4,#4a1018);color:light-dark(#9b1020,#ffb3bb);font-size:14px;font-weight:700}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:6px}
 .opts button{min-height:52px;font-weight:700;line-height:1.3;padding:6px 12px}
@@ -239,10 +241,10 @@ const T={
 };
 const TAGS={treasure:'宝箱',party:'仲間',skill:'スキル',boss:'ボス',inn:'宿屋',gacha:'ガチャ',cp:'関所',choice:'えらぶ',bucho:'部長'};
 const LAY=[
-  ['treasure','choice','party','gacha','skill','fwd','choice','inn','bucho','boss','choice','gacha','back','treasure'],
-  ['party','choice','treasure','skill','gacha','fwd','inn','choice','bucho','party','boss','gacha','back','choice'],
-  ['skill','choice','boss','gacha','inn','fwd','treasure','choice','bucho','party','gacha','boss','back','choice'],
-  ['treasure','choice','skill','gacha','party','fwd','inn','choice','bucho','boss','gacha','skill','back','choice']
+  ['treasure','choice','party','gacha','skill','party','choice','inn','bucho','boss','choice','gacha','skill','treasure'],
+  ['party','choice','treasure','skill','gacha','inn','treasure','choice','bucho','party','boss','gacha','inn','choice'],
+  ['skill','choice','boss','gacha','inn','treasure','skill','choice','bucho','party','gacha','boss','treasure','choice'],
+  ['treasure','choice','skill','gacha','party','inn','party','choice','bucho','boss','gacha','skill','inn','choice']
 ];
 const BOARD=['start'].concat(...LAY.map(a=>a.concat('cp')));
 const areaOf=i=>i<=0?0:Math.min(3,Math.floor((i-1)/15));
@@ -295,6 +297,36 @@ const G={
   SR:['今年いちばん勇気を出した場面は？','今年「やってよかった」決断は？','今年、いちばん心が動いた瞬間は？'],
   SSR:['1年後の自分から、今の自分へひとこと','もし来年がゲームなら、タイトルは？','5年後、どんな冒険をしていたい？']
 };
+const LBL={};
+[['今年、うれしかったことは？','うれしかったこと'],['今年、ワクワクしたことは？','ワクワクしたこと'],
+ ['今年、よく会っていた人は？','よく会っていた人'],['今年ハマっていたものは？','ハマっていたもの'],
+ ['今年、はじめたことは？','はじめたこと'],['今年がんばっていたことは？','がんばったこと'],
+ ['今年、バタバタしていたことは？','バタバタしたこと'],['今年の、小さな困りごとは？','小さな困りごと'],
+ ['今年の、ほっとする時間は？','ほっとする時間'],['今年、よく行った場所は？','よく行った場所'],
+ ['今年、人からもらってうれしかった言葉は？','うれしかった言葉'],['今年、誰かにしてもらってうれしかったことは？','もらった優しさ'],
+ ['今年、支えてくれた人は？','支えてくれた人'],['今年、新しく出会った人・場所は？','新しい出会い'],
+ ['今年、人に頼られたことは？','頼られたこと'],['今年、誰かから学んだことは？','人から学んだこと'],
+ ['今年、人づきあいでモヤっとしたことは？','モヤっとしたこと'],['今年、気をつかって疲れた場面は？','気疲れした場面'],
+ ['今年、一緒にいて楽だった人は？','一緒にいて楽な人'],['今年、気軽に話せた相手は？','気軽に話せる相手'],
+ ['今年、自分をほめたい瞬間は？','ほめたい瞬間'],['今年、うまくいったことは？','うまくいったこと'],
+ ['今年、ピンチを助けてくれた人・モノは？','ピンチの助っ人'],['今年、心の支えだったものは？','心の支え'],
+ ['今年、前より上手になったことは？','上達したこと'],['今年、苦手だけど挑戦したことは？','挑戦したこと'],
+ ['今年、いちばん手ごわかった壁は？','手ごわかった壁'],['今年、あきらめた・手放したことは？','手放したこと'],
+ ['今年、どうやって立て直した？','立て直し方'],['落ちこんだ時の、回復アイテムは？','回復アイテム'],
+ ['今年、いちばん大切にできたことは？','大切にできたこと'],['今年見つけた、自分の意外な一面は？','意外な一面'],
+ ['来年も一緒に冒険したい人・モノは？','来年の仲間'],['今年、誰かの役に立てたことは？','役に立てたこと'],
+ ['今年いちばん成長したところは？','成長したところ'],['来年、伸ばしたい力は？','伸ばしたい力'],
+ ['まだ倒せていないボスは？','残っているボス'],['来年は、どう向き合いたい？','来年の向き合い方'],
+ ['来年も続けたい回復方法は？','続けたい回復法'],['来年、手放したいことは？','手放したいこと'],
+ ['今年のできごとで、まず思い浮かぶのは？','まず浮かぶできごと'],['今年いちばん「ありがとう」を言いたい相手は？','ありがとうの相手'],
+ ['今年の壁を乗り越えた自分に、称号をつけるなら？','自分への称号'],['来年の自分に、ひとことエールを！','来年へのエール'],
+ ['今年いちばんおいしかったものは？','おいしかったもの'],['今年いちばん笑ったことは？','笑ったこと'],['今年よく聴いた曲は？','よく聴いた曲'],
+ ['今年買ってよかったものは？','買ってよかったもの'],['今年よく言っていた口ぐせは？','口ぐせ'],
+ ['今年の自分を漢字1文字で表すと？','漢字1文字'],['今年の自分に称号をつけるなら？','今年の称号'],['今年の自分の流行語大賞は？','自分の流行語'],
+ ['今年の自分のテーマソングは？','テーマソング'],['今年いちばん勇気を出した場面は？','勇気を出した場面'],['今年「やってよかった」決断は？','やってよかった決断'],
+ ['今年、いちばん心が動いた瞬間は？','心が動いた瞬間'],['1年後の自分から、今の自分へひとこと','1年後の自分から'],
+ ['もし来年がゲームなら、タイトルは？','来年のタイトル'],['5年後、どんな冒険をしていたい？','5年後の冒険']
+].forEach(([q,l])=>LBL[q]=l);
 const RATE=[['SSR',.1],['SR',.2],['R',.3],['N',.4]];
 const NICE=['いいね！冒険の書に書いておいたよ。','経験値ゲット！その調子！','それ、ちゃんと冒険してるね。','記録したよ。…部長もうなずいてる。','なるほど〜！次のマスへ行こう。'];
 const BUCHO_RE=['承知しました。記録しておきます。','なるほど。参考にします。','…正直でよろしい。'];
@@ -383,7 +415,7 @@ function drawEvent(){
     const alt=c.type==='gacha'?(G[c.rar]||[]).length>(S.used['g-'+c.rar]||[]).length:(!cp&&(Q[c.ar][c.type]||[]).length>(S.used[`${c.ar}-${c.type}`]||[]).length);
     h=head(c.ar,(c.rar?`<span class="rar r-${c.rar}">${c.rar}</span>`:'')+title)+note+bubble(cp?'こん':m.sp,line)
       +(c.rar?`<div class="card r-${c.rar}${c.fresh?' pop':''}">${c.rar}<span>問いのカード</span></div>`:'')
-      +`<p class="q">${esc(c.q)}</p><label for="ans" class="sr">こたえ（${MAX}文字まで）</label><textarea id="ans" rows="2" maxlength="${MAX}" placeholder="${MAX}文字までで、ひとことでOK">${esc(c.draft||'')}</textarea><div class="count"><span id="cnt">${(c.draft||'').length}</span> / ${MAX}</div>`
+      +`<p class="q">${esc(c.q)}</p><label for="ans" class="sr">こたえ（${MAX}文字まで）</label><textarea id="ans" rows="2" placeholder="${MAX}文字までで、ひとことでOK">${esc(c.draft||'')}</textarea><div class="count" id="cntbox"><span id="cnt">0</span> / ${MAX}</div><p class="over" id="over" hidden></p>`
       +`<div class="btns"><button class="main" data-act="rec" type="button">冒険の書に記録</button>${alt?'<button data-act="other" type="button">別の問いにする</button>':''}<button data-act="pass" type="button">パス</button></div><p class="hint" id="warn"></p>`;
     c.fresh=false;
   }else if(S.phase==='save'){
@@ -395,6 +427,7 @@ function drawEvent(){
       +'<p class="hint" id="copied"></p><p class="hint">'+(canShare?'「画像つきでシェア」からXを選ぶと、画像も一緒に投稿できます。':'Xの投稿画面が開きます。パソコンでは画像がコピーされるので、投稿画面で貼りつけ（Ctrl+V / ⌘V）すると添付できます。うまくいかない時は、保存した画像を添付してね。')+'</p><div id="copybox"></div>';
   }
   $('event').innerHTML=h;
+  if(S.phase==='q')updateCount((c&&c.draft)||'');
   if(S.phase==='end')paintShot();
 }
 
@@ -453,7 +486,13 @@ $('roll').addEventListener('click',async()=>{
   land();busy=false;render();toEvent();
 });
 
-$('event').addEventListener('input',e=>{if(e.target.id==='ans'&&S.cur){S.cur.draft=e.target.value;$('cnt').textContent=e.target.value.length;save()}});
+function updateCount(v){
+  const n=[...v].length,over=n>MAX,box=$('cntbox');if(!box)return;
+  $('cnt').textContent=n;box.classList.toggle('bad',over);
+  const o=$('over');o.hidden=!over;if(over)o.textContent=`${MAX}文字をこえています。あと${n-MAX}文字けずってね。`;
+  const r=document.querySelector('button[data-act=rec]');if(r)r.disabled=over;
+}
+$('event').addEventListener('input',e=>{if(e.target.id==='ans'&&S.cur){S.cur.draft=e.target.value;updateCount(e.target.value);save()}});
 
 $('event').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]');if(!b||busy)return;
@@ -477,10 +516,11 @@ $('event').addEventListener('click',async e=>{
     if(S.phase==='bucho')next({sp:'部長',t:/コンプライアンス/.test(o)?'…それは私のセリフです。':rnd(BUCHO_RE)});
     else next({sp:'こん',t:lv()>before?`レベルが上がった！ いまLv${lv()}だよ。`:rnd(NICE)});
   }else if(act==='rec'){
-    const v=$('ans').value.trim().slice(0,MAX);
+    const v=$('ans').value.trim();
+    if([...v].length>MAX){updateCount(v);$('ans').focus();return}
     if(!v){$('warn').textContent='ひとことでも書いたら記録できるよ。書きたくなければパスでOK。';$('ans').focus();return}
     const before=lv();
-    S.log.push({ar:c.ar,cat:c.type,a:v,rar:c.rar||''});S.n++;
+    S.log.push({ar:c.ar,cat:c.type,k:LBL[c.q]||'',a:v,rar:c.rar||''});S.n++;
     next(c.type==='boss'?{sp:'部長',t:'よく戦いましたね。記録しておきます。'}:{sp:'こん',t:lv()>before?`レベルが上がった！ いまLv${lv()}だよ。`:rnd(NICE)});
   }else if(act==='pass'){next({sp:'部長',t:'言わないのも、立派な選択です。',forced:true})}
   else if(act==='other'){
@@ -552,7 +592,13 @@ async function makeShot(){
     x.fillStyle='#6b5a55';x.font=`20px ${MAR}`;x.fillText(a.theme,L+36+nw,y+9);
     y+=HEAD;
     x.font=`500 ${f}px ${MAR}`;x.fillStyle=groups[i].length?'#2a1418':'#9a8a85';
-    lines[i].forEach(ls=>ls.forEach((l,j)=>{x.fillText(j?'　'+l:l,L+4,y);y+=lh}));
+    groups[i].forEach((v,gi)=>{const ls=lines[i][gi],pre=v.k?'・'+v.k+'：':'';
+      ls.forEach((l,j)=>{
+        if(j===0&&pre&&l.startsWith(pre)){x.fillStyle='#7a1f35';x.font=`700 ${f}px ${MAR}`;x.fillText(pre,L+4,y);const pw=x.measureText(pre).width;x.fillStyle='#2a1418';x.font=`500 ${f}px ${MAR}`;x.fillText(l.slice(pre.length),L+4+pw,y)}
+        else{x.fillStyle='#2a1418';x.font=`500 ${f}px ${MAR}`;x.fillText(j?'　'+l:l,L+4,y)}
+        y+=lh});
+    });
+    if(!groups[i].length){x.fillText('—',L+4,y);y+=lh}
   });
   if(kon){const h=200,w=h*kon.width/kon.height;x.drawImage(kon,22,H-h,w,h)}
   if(bu){const w=220,h=w*bu.height/bu.width;x.drawImage(bu,W-w,H-h,w,h)}
